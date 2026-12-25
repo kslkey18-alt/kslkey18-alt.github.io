@@ -91,7 +91,7 @@ async function bootTable() {
   shade = document.createElement('canvas'); shade.width = shade.height = 128; const g = shade.getContext('2d'); g.filter = 'blur(9px)'; g.fillStyle = '#17181a'; g.fillRect(26, 26, 76, 76);
 }
 function wallSize() {
-  const w = bc.clientWidth, h = bc.clientHeight, d = Math.min(devicePixelRatio || 1, 2.5), safe = Math.min(innerHeight, h), wide = w > h; if (bc.width !== Math.round(w * d)) bc.width = Math.round(w * d); if (bc.height !== Math.round(h * d)) bc.height = Math.round(h * d);
+  const w = bc.clientWidth, h = bc.clientHeight, d = Math.min(devicePixelRatio || 1, 2.5), safe = hint.offsetTop + 92, /* 地址栏露出时的可见高度，不随它收放而变 */ wide = w > h; if (bc.width !== Math.round(w * d)) bc.width = Math.round(w * d); if (bc.height !== Math.round(h * d)) bc.height = Math.round(h * d);
   const u0 = wide ? Math.min(w * .92 / 18.6, (h - 96) / 10.2) : (w - 16) / 18.4, u1 = wide ? clamp(h / 7.1, 62, 190) : w / 5.1, top = 64, bottom = wide ? 24 : 196;
   wall = { w, h, d, wide, u0, u1, us: wide ? u0 : w / 8.4, y0: wide ? 76 + u0 * 4.95 + (h - 76 - u0 * 10.2) / 2 : safe * .56, ys: wide ? 0 : safe * .62, y1: (top + safe - bottom) / 2, rows: (safe - top - bottom) / u1 / 2, cols: w / u1 / 2 };
   if (wide) { say4.style.left = w / 2 - 6.9 * u0 + 'px'; say4.style.top = wall.y0 - 4.6 * u0 + 'px'; say4.style.maxWidth = 9 * u0 + 'px'; } else say4.style.left = say4.style.top = say4.style.maxWidth = '';
