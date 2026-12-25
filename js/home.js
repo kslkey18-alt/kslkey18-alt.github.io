@@ -86,7 +86,7 @@ const tiles = D.el.map((e, i) => ({ i, c: e[2], r: e[3] + (e[3] > 7 ? .27 : 0) }
 const STOPS = ['H', 'Ra', 'Ti', 'W', 'Fe', 'Cu', 'Au', 'Hg', 'C', 'Bi', 'S', 'I', 'Ne'].map(s => tiles.find(t => !t.pad && D.el[t.i][0] === s));
 const F = { x: STOPS[0].c, y: STOPS[0].r }, cam = { x: 9.5, y: 5, u: 20, ax: 0, ay: 0 }; let mips = null, wall = {}, pick = null, waves = [], shownEl = -1, wallOn = false, shade = null;
 async function bootTable() {
-  if (wallOn) return; wallOn = true; const load = async x => { const i = new Image(); i.src = 'img/elements.' + x; await i.decode(); return i; };
+  if (wallOn) return; wallOn = true; const load = async x => { const i = new Image(); i.src = `img/elements.${x}?v=2`; await i.decode(); return i; };
   try { const img = await load('avif').catch(() => load('webp')), half = (s, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, w, h); return c; }, w = SW * 12, h = SH * 10, a = half(img, w, h), b = half(a, w / 2, h / 2); mips = [a, b, half(b, w / 4, h / 4)]; } catch (e) { console.warn('标本图没加载出来', e); }
   shade = document.createElement('canvas'); shade.width = shade.height = 128; const g = shade.getContext('2d'); g.filter = 'blur(9px)'; g.fillStyle = '#17181a'; g.fillRect(26, 26, 76, 76);
 }
@@ -114,6 +114,7 @@ function drawTable(dt, now) {
     for (const v of waves) { const a = (now - v.t) / 1000, o = Math.hypot(t.c - v.c, t.r - v.r) - a * 8; up += .62 * Math.exp(-a * 1.3 - o * o / 1.1); }
     const grow = 1 + hump * .2 * Math.exp(-(dx * dx + dy * dy) / .35), b = u * grow; if (up > .02 && shade) { bx.globalAlpha = e * Math.min(.5, up); bx.drawImage(shade, X - u * .84, Y - u * .56 + up * u * .16, u * 1.68, u * 1.5); }
     bx.globalAlpha = e; bx.drawImage(src, t.i % 12 * SW / q, (t.i / 12 | 0) * SH / q, SW / q, SH / q, X - .66 * b, Y - 1.0 * b - up * u + (1 - e) * u * 1.7, 1.32 * b, 2.02 * b);
+    if (t.pad) { bx.fillStyle = '#fff'; bx.font = `700 ${(.29 * b).toFixed(1)}px system-ui,"Noto Sans SC",sans-serif`; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillText(t.i === 118 ? '镧系' : '锕系', X, Y + .37 * b - up * u + (1 - e) * u * 1.7); }
   }
   bx.globalAlpha = 1; if (far > .01) { const X = w / 2 + (F.x - cam.x) * u, Y = cam.ay + (F.y - cam.y) * u - .4 * u, g = bx.createRadialGradient(X, Y, u * 1.5, X, Y, u * 5.2); g.addColorStop(0, '#e6e7e400'); g.addColorStop(1, `rgba(230,231,228,${far.toFixed(3)})`); bx.fillStyle = g; bx.fillRect(0, 0, w, h); }
 }
