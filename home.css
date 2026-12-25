@@ -1,0 +1,190 @@
+/* 四段各用各的颜色：黑洞、纸、展柜灰、橙。
+   没有 .js 时（脚本没开、系统要求减少动画）就是一页静态图文；有 .js 时每段钉住，由滚动带动 */
+@font-face{font-family:"Home Serif";font-display:swap;src:url(fonts/title.woff2) format("woff2")} /* 思源宋体子集，SIL OFL 1.1 */
+:root{--h:1vh;--s:1vh;--ink:#fff3e4;--serif:"Home Serif","Noto Serif CJK SC","Noto Serif SC","Songti SC",STSong,serif}
+@supports(height:1lvh){:root{--h:1lvh;--s:1svh}}
+*{box-sizing:border-box;margin:0}
+html{background:#060506;-webkit-text-size-adjust:100%}
+body{font-family:system-ui,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;color:#17181a;overflow-x:clip}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+h1,h2{font-weight:700;line-height:1.12;text-wrap:balance}
+p{text-wrap:pretty}
+section{position:relative}
+.pin{position:relative;overflow:hidden}
+.pin>canvas,.shot canvas{display:none}
+.still img{display:block;width:100%;height:auto}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:99px;font-size:17px;font-weight:600;transition:scale .18s,background-color .2s}
+.go:active{scale:.96}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:6px}
+.go:focus-visible{border-radius:99px}
+
+/* 顶栏 */
+.bar{position:absolute;z-index:9;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) 12px 4px 20px;color:var(--ink);transition:color .35s;pointer-events:none}
+.bar a{pointer-events:auto;font-size:15px;line-height:20px;white-space:nowrap}
+.me{padding:12px 0;font-weight:600}
+.tabs{display:flex}
+.tabs a{position:relative;padding:12px 9px}
+[aria-current]{font-weight:700}
+.tabs a::after{content:"";position:absolute;left:9px;right:9px;bottom:7px;height:2px;border-radius:2px;background:currentColor;transform:scaleX(var(--p,0));transform-origin:0 50%}
+
+/* 黑洞 */
+#hole{background:#060506;color:#fff3e4}
+#hole h1,#hole h2{font-family:var(--serif);font-weight:400}
+h1{font-size:clamp(40px,11.4vw,104px)}
+#hole .hi{padding:92px 20px 28px}
+#hole .hi p{margin-top:14px;font-size:17px;line-height:1.6}
+#hole .in{padding:28px 20px 56px}
+#hole .in p{margin:12px 0 22px;font-size:16px;line-height:1.7;max-width:22em}
+#hole .go{background:#fff3e4;color:#1a0d04}
+h2{font-size:clamp(38px,9.6vw,72px)}
+.ring,.fell{display:none}
+.js .fell{display:inline}
+
+/* 立木 */
+#tower{color:#2a221b}
+#tower .pin{background:#eee5d1}
+#tower h2,.count b{font-family:var(--serif);font-weight:400}
+#tower .go{background:#a5301b;color:#fff8ec}
+#tower h2{padding:56px 20px 0;font-size:64px}
+.count{padding:12px 20px 0;font-size:17px}
+.count b{font-size:44px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums}
+.count span{display:block;margin-top:4px}
+#tower .say{padding:14px 20px 0}
+#tower .say p{margin-bottom:18px;font-size:16px;line-height:1.7;max-width:24em}
+.shot .done{display:block;width:100%;max-width:640px;margin:auto;height:auto}
+
+/* 元素周期表 */
+#table .pin{background:#e6e7e4}
+#table h2,#app h2{font-weight:800}
+#table .say{padding:44px 20px 40px}
+#table .say p{margin:10px 0 20px;font-size:17px;line-height:1.6}
+#table .go{background:#17181a;color:#fff}
+.card{display:none}
+
+/* 敲背解题 */
+#app{color:#fff}
+#app .pin{background:#cc3d0a}
+#app .say{padding:56px 24px 36px}
+#app .say>p:not(.acts){margin:14px 0 24px;font-size:17px;line-height:1.7;max-width:21em}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+#app .go{background:#fff;color:#a62e04}
+#app .go.line{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.phone{position:relative;width:min(296px,76vw);height:470px;margin:0 auto -64px;border-radius:46px;background:#1c1210;padding:10px;box-shadow:0 30px 60px #5b16008c,inset 0 0 0 2px #5a3a30}
+.key{position:absolute;right:-5px;top:128px;width:6px;height:58px;border-radius:0 4px 4px 0;background:#3a2620;transition:transform .09s}
+.key::after{content:"";position:absolute;left:-22px;top:4px;width:50px;height:50px;border-radius:50%;border:3px solid #fff;opacity:0}
+.scr{position:relative;height:100%;border-radius:37px;overflow:hidden;background:#fbfaf8;color:#1b1a19}
+.quiz{padding:52px 24px 0}
+.quiz ol+small{display:block;margin-top:30px}
+.quiz small,.ans small{font-size:13px;opacity:.72}
+.quiz p{margin:10px 0 16px;font-size:18px;font-weight:600;line-height:1.5}
+.quiz ol{list-style:none;padding:0;counter-reset:o}
+.quiz li{counter-increment:o;padding:11px 14px;margin-bottom:9px;border-radius:12px;background:#efece7;font-size:16px}
+.quiz li::before{content:counter(o,upper-alpha) ".";margin-right:10px;font-weight:600}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+.pop{position:absolute;left:12px;right:12px;top:150px;border-radius:24px;background:linear-gradient(160deg,#fffaf6f2,#ffe3d3f2);box-shadow:0 12px 34px #7b2b0c4d,inset 0 0 0 1px #fff;color:#2b1710}
+.wait{display:none}
+.ans{padding:16px 18px 18px}
+.ans b{display:block;margin:6px 0;font-size:25px;color:#b53705}
+.ans p{font-size:15px;line-height:1.65}
+
+footer{position:relative;z-index:4;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 28px;padding:22px 24px calc(26px + env(safe-area-inset-bottom));background:#1a0f0b;color:#ffe9dc;font-size:16px}
+footer a{padding:11px 0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+
+/* ---------- 滚动带动的版本 ---------- */
+.js .bar{position:fixed}
+.js .pin{position:sticky;top:0;height:calc(100*var(--h))}
+.js #hole{height:calc(280*var(--h))}
+.js #tower{z-index:1;margin-top:calc(-135*var(--h));height:calc(465*var(--h));pointer-events:none}
+.js #tower .pin{pointer-events:auto}
+.js #table{z-index:2;margin-top:calc(-100*var(--h));height:calc(440*var(--h))}
+.js #app{z-index:3;margin-top:calc(-100*var(--h))}
+.js .pin>canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.js .still{position:absolute;inset:0}
+.js .still img{width:100%;height:100%;object-fit:cover}
+.js .say,.js .hint,.js .card{opacity:0;visibility:hidden;translate:0 16px;transition:opacity .45s,translate .6s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+.js .say.on,.js .hint.on,.js .card.on{opacity:1;visibility:visible;translate:none;transition-delay:0s}
+
+.js #hole .pin{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.js #hole .pin::after{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(#060506d9,#06050600);pointer-events:none}
+.js #hole>.pin>canvas{opacity:0;transition:opacity .7s}
+.js #hole.live>.pin>canvas{opacity:1}
+.js #hole .hi{position:absolute;left:0;top:0;padding:calc(64px + 4*var(--s)) 20px 0;pointer-events:none;text-shadow:0 0 24px #060506,0 0 6px #060506}
+.hint{display:none}
+.js .hint{display:block;position:absolute;left:0;right:0;top:calc(100*var(--s) - 92px);text-align:center;font-size:16px;pointer-events:none;text-shadow:0 0 14px #060506,0 0 5px #060506}
+.js .hint::after{content:"";display:block;width:2px;height:40px;margin:10px auto 0;border-radius:2px;background:linear-gradient(#fff3e400,#fff3e4);animation:drop 1.9s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes drop{0%{clip-path:inset(0 0 100% 0)}55%{clip-path:inset(0)}100%{clip-path:inset(100% 0 0 0)}}
+.js #hole .in{position:absolute;left:50%;top:50%;width:min(76vw,430px);padding:0;margin:-140px 0 0;translate:-50% 16px;text-align:center}
+.js #hole .in.on{translate:-50% 0}
+.js #hole .in p{margin:12px auto 22px}
+.js .ring{display:block;position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff3dc 82%,#ffb35c 85%,#e9701466 91%,#e9701400);pointer-events:none}
+
+.js #tower:not(.on) .pin{clip-path:circle(0)}
+.js #tower h2{position:absolute;left:12px;top:calc(56px + 2.4*var(--s));padding:0;writing-mode:vertical-rl;font-size:min(92px,11.4*var(--s));line-height:1.1;letter-spacing:.04em}
+.js .count{position:absolute;left:calc(34px + min(92px,11.4*var(--s)));top:calc(60px + 2.8*var(--s));padding:0}
+.js #tower .say{position:absolute;left:calc(34px + min(92px,11.4*var(--s)));right:20px;top:calc(148px + 2.8*var(--s));padding:0}
+.js .shot{--w:min(130vw,.8*(100*var(--h) - 336px));position:absolute;left:50%;bottom:0;width:var(--w);aspect-ratio:4/5;margin-left:calc(var(--w)/-2)}
+.js .shot canvas,.js .shot .done{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.js .shot .done{opacity:0;transition:opacity .4s}
+.js .shot .done.on{opacity:1}
+
+.js #table .still{display:none}
+.js #table canvas{touch-action:pan-y;-webkit-mask-image:linear-gradient(#0000 40px,#000 96px);mask-image:linear-gradient(#0000 40px,#000 96px)}
+.js #table .say{position:absolute;left:0;right:0;top:calc(52px + 3*var(--s));padding:0 20px;pointer-events:none}
+.js #table .say.on .go{pointer-events:auto}
+.js .card{display:grid;grid-template-columns:auto 1fr;align-content:start;column-gap:16px;position:absolute;left:14px;right:14px;top:calc(100*var(--s) - 178px);min-height:158px;padding:15px 18px 16px;border-radius:22px;color:#fff;background:#0f7480;transition:opacity .4s,translate .5s cubic-bezier(.2,.8,.2,1),visibility 0s .4s,background-color .35s;box-shadow:0 16px 40px #17181a47}
+.card.dark{color:#17181a!important}
+.card b{font-size:46px;line-height:1;font-weight:800;letter-spacing:-.02em}
+.card strong{align-self:end;font-size:22px;line-height:1.3}
+.card p{grid-column:1/-1;margin-top:9px;font-size:16px;line-height:1.55}
+.card.new>*{animation:up .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+
+.js #app .pin{position:relative;height:auto;min-height:calc(100*var(--h));border-radius:44px 44px 0 0;display:flex;flex-direction:column;justify-content:space-between}
+.js #app .say{padding-top:calc(64px + 3*var(--s))}
+.js .phone{height:clamp(420px,100*var(--h) - 350px,640px)}
+.js .scr .pop{opacity:0;scale:.9;translate:0 -14px;transition:opacity .25s,scale .5s cubic-bezier(.2,1.3,.4,1),translate .5s cubic-bezier(.2,1.3,.4,1)}
+.js .wait{display:block;padding:14px 18px;font-size:16px;font-weight:600;color:transparent;background:linear-gradient(100deg,#a43204 35%,#ffb08c 50%,#a43204 65%) 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 1.5s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+.js .ans{display:none}
+.js .ans p span{opacity:0}
+.js .ans p span.on{opacity:1}
+.js .s2 .pop,.js .s3 .pop{opacity:1;scale:1;translate:none}
+.js .s2 .pop{right:148px}
+.js .s3 .wait{display:none}
+.js .s3 .ans{display:block;animation:up .4s cubic-bezier(.2,.8,.2,1)}
+.js .press{animation:tap .13s ease-out}
+.js .press .key{transform:translateX(-4px)}
+.js .press .key::after{animation:pulse .5s ease-out}
+@keyframes tap{50%{transform:translateX(-3px)}}
+@keyframes pulse{from{opacity:.95;transform:scale(.35)}to{opacity:0;transform:scale(1.35)}}
+.js .s1 .flash{animation:flash .5s ease-out}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+
+/* ---------- 横屏和电脑 ---------- */
+@media(min-aspect-ratio:1/1){
+.bar{padding-left:max(28px,4vw);padding-right:calc(max(28px,4vw) - 12px)}
+.bar a{font-size:16px}
+.tabs a{padding:12px 14px}.tabs a::after{left:14px;right:14px}
+h1{font-size:clamp(40px,6.4vw,112px)}
+h2{font-size:clamp(38px,5vw,88px)}
+#hole .hi,.js #hole .hi{padding-left:max(28px,5vw)}
+.js #hole .hi{top:0;padding-top:calc(50px + 13*var(--s))}
+#hole .hi p{font-size:20px}
+.js #hole .in{margin-top:-150px}
+#hole .in p{font-size:18px}
+.js #tower h2{left:max(20px,4.4vw);top:calc(48px + 9*var(--s));font-size:min(17vw,29*var(--s))}
+.js .count{left:calc(max(20px,4.4vw) + min(17vw,29*var(--s))*1.1 + 3vw);top:calc(60px + 9*var(--s))}
+.js .count b{font-size:clamp(44px,6vw,96px)}
+.js .count{font-size:22px}
+.js #tower .say{left:calc(max(20px,4.4vw) + min(17vw,29*var(--s))*1.1 + 3vw);right:auto;top:calc(110px + 9*var(--s) + clamp(44px,6vw,96px));width:min(24em,30vw)}
+#tower .say p{font-size:18px}
+.js .shot{--w:min(56vw,.8*(100*var(--h) - 40px));left:auto;right:max(0px,5vw);margin:0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 88%,#0000);mask-image:linear-gradient(90deg,#0000,#000 9%,#000 88%,#0000)}
+.js #table .say{right:auto;left:0;top:auto;bottom:calc(6*var(--h));padding-left:max(28px,4vw)}
+.js .card{left:max(28px,4vw);right:auto;top:auto;bottom:calc(6*var(--h));width:390px}
+.js #app .pin{flex-direction:row;align-items:flex-end;justify-content:center;gap:max(40px,9vw);border-radius:60px 60px 0 0}
+.js #app .say{align-self:center;padding:0;max-width:520px}
+#app .say>p:not(.acts){font-size:20px}
+.phone,.js .phone{width:350px;height:min(720px,86*var(--h));margin:0 0 -70px}
+.quiz{padding-top:70px}.quiz p{font-size:20px}.pop{top:186px}
+}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.js #app .pin{gap:32px}.phone,.js .phone{height:430px}.quiz{padding-top:40px}.pop{top:120px}.card p{font-size:15px}}
