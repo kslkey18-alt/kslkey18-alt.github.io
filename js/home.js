@@ -3,7 +3,7 @@
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], root = document.documentElement, TAU = Math.PI * 2;
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, ramp = (x, a, b) => clamp((x - a) / (b - a)), mix = (a, b, t) => a + (b - a) * t, soft = x => x * x * (3 - 2 * x), back = x => 1 + 2.3 * (x - 1) ** 3 + 1.3 * (x - 1) ** 2, follow = (dt, k) => 1 - Math.exp(-dt * k), rnd = (a, b) => a + Math.random() * (b - a), dprOf = m => Math.min(devicePixelRatio || 1, m);
 const sheet = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn?.(c.getContext('2d')); return c; };
-const load = async src => { if (location.protocol === 'file:') { const i = new Image(); i.src = src; await i.decode(); return i; } const r = await fetch(src); if (!r.ok) throw Error(src); return r.blob(); }, bitmap = async src => createImageBitmap(await load(src));
+const load = async (src, n = 0) => { if (location.protocol === 'file:') { const i = new Image(); i.src = src; await i.decode(); return i; } const r = await fetch(src).catch(() => null); if (r?.ok) return r.blob(); if (n > 1 || r && r.status < 500) throw Error(src); await new Promise(f => setTimeout(f, 500 + n * 900 + Math.random() * 400)); return load(src, n + 1); }, /* 网站偶尔回一个 503，隔一会儿再要一次 */ bitmap = async src => createImageBitmap(await load(src));
 const quiet = matchMedia('(prefers-reduced-motion:reduce)').matches; let vw = 1, vh = 1, level = 0, D = null;
 
 /* 手机倾斜、鼠标：−1 到 1；都没有时自己慢慢晃 */
