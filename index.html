@@ -2,61 +2,121 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>kslkey18-alt 的作品</title>
-<meta name="description" content="能玩的三维作品：指尖黑洞、立木、元素周期表，还有安卓应用敲背解题。">
-<meta name="theme-color" content="#060506">
-<meta property="og:title" content="能玩的三维作品">
-<meta property="og:description" content="指尖黑洞、立木、元素周期表，点开就能玩。">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<title>kslkey18-alt 的作品：三维网页和安卓应用</title>
+<meta name="description" content="会转的黑洞、能拆开的木塔、118 件元素标本，还有双击侧键就出答案的安卓应用。">
+<meta name="theme-color" content="#0e1a2c">
+<script>document.documentElement.className='js'</script>
+<meta property="og:title" content="kslkey18-alt 的作品">
+<meta property="og:description" content="三维网页和安卓应用，点开就能玩。">
 <meta property="og:image" content="https://kslkey18-alt.github.io/img/share.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060506'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffb25e' stroke-width='3.4'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/title.woff2" as="font" type="font/woff2" crossorigin>
-<script>if(window.CSS&&CSS.supports('position','sticky')&&CSS.supports('clip-path','circle(1px at 50% 50%)')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="home.css?v=0e1394fc">
-<link rel="prefetch" as="script" href="js/hole.js?v=539667c4" data-hole>
+<meta property="og:url" content="https://kslkey18-alt.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg">
+<link rel="stylesheet" href="home.css?v=87674f97">
+<link rel="preload" as="script" href="js/hole.js?v=441b69e3" data-hole>
+<noscript><style>.slab{transform:none!important}.txt>*,.top h1{opacity:1!important;translate:none!important}.poster{opacity:1!important}</style></noscript>
 </head>
 <body>
-<nav class="bar" aria-label="作品">
-<a class="me" href="#top">kslkey18-alt</a>
-<div class="tabs"><a href="#hole">黑洞</a><a href="#tower">立木</a><a href="#table">元素</a><a href="#app">应用</a></div>
-</nav>
-<main id="top">
+<svg hidden><symbol id="gh" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.200 19.500c.5.100.7-.2.7-.5v-1.800c-2.800.6-3.400-1.200-3.400-1.200-.4-1.100-1.100-1.500-1.100-1.500-.9-.6.100-.6.100-.6 1 .1 1.500 1 1.500 1 .9 1.500 2.300 1.100 2.900.8.100-.6.300-1.100.6-1.300-2.200-.3-4.600-1.100-4.600-5 0-1.100.4-2 1-2.700-.1-.3-.4-1.300.1-2.700 0 0 .8-.3 2.700 1a9.500 9.500 0 0 1 5 0c1.900-1.300 2.700-1 2.700-1 .5 1.400.2 2.400.1 2.700.6.700 1 1.600 1 2.700 0 3.900-2.400 4.700-4.600 5 .4.300.7.900.7 1.900V21c0 .3.200.6.700.5A10 10 0 0 0 12 2z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 19.500h14"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12v7.500h14V12"/></symbol></svg>
+<canvas class="field" aria-hidden="true"></canvas>
+<main>
+<header class="top" id="top">
+<canvas class="sign" aria-hidden="true"></canvas>
+<i class="me" aria-hidden="true"></i>
+<div class="links"><a class="btn" href="https://github.com/kslkey18-alt"><svg><use href="#gh"/></svg>GitHub</a><button class="btn share" type="button"><svg><use href="#share"/></svg>分享</button></div>
+<h1>kslkey18-alt</h1>
+<p>做三维网页和安卓应用，点开就能玩。</p>
+</header>
 
-<section id="hole"><div class="pin">
-<picture class="still"><source media="(max-aspect-ratio:1/1)" srcset="img/hole-m.webp"><img src="img/hole-d.webp" alt="旋转黑洞，橙色吸积盘的光被引力弯到黑洞上方" fetchpriority="high"></picture>
-<canvas aria-hidden="true"></canvas><i class="ring"></i>
-<div class="say hi on"><h1>能玩的三维作品</h1><p>三个网页点开就能玩，还有一个安卓应用。</p></div>
-<p class="hint on">往下滑，掉进黑洞</p>
-<div class="say in"><h2>指尖黑洞</h2><p>每条光线都按相对论现场计算。<span class="fell">刚才看到的，就是自由落体掉进去的样子。</span></p><a class="go" href="/fingertip-black-hole/">进入黑洞</a></div>
-</div></section>
+<nav class="tabs" aria-label="分区"><i class="puck"></i><a href="#web">三维网页<b>3</b></a><a href="#apps">安卓应用<b>1</b></a></nav>
 
-<section id="tower"><div class="pin">
-<div class="shot"><canvas width="864" height="1080" aria-hidden="true"></canvas><img class="done" src="img/tower.webp" alt="立成的八角木塔，五层飞檐，塔顶立着塔刹" loading="lazy" decoding="async"></div>
-<h2>立木</h2>
-<p class="count"><b>99,974</b> 件<span>立成了</span></p>
-<div class="say"><p>一座八角木塔，每件料都是单独的。点进去能把它拆开、剖开，绕着看里面的结构。</p><a class="go" href="/limu-pagoda/">拆开木塔</a></div>
-</div></section>
+<section id="web" aria-labelledby="t-web">
+<h2 id="t-web">三维网页</h2>
+<div class="grid">
 
-<section id="table"><div class="pin">
-<picture class="still"><source media="(max-aspect-ratio:1/1)" srcset="img/pt-m.webp"><img src="img/pt-d.webp" alt="立体的元素周期表，每格放着一件标本" loading="lazy"></picture>
-<canvas role="img" aria-label="118 种元素的标本墙"></canvas>
-<div class="say on"><h2>元素周期表</h2><p>118 种元素，每种一件立体标本，点一格看看。</p><a class="go" href="/periodic-table-3d/">查看标本</a></div>
-<div class="card" aria-live="off"><b></b><strong></strong><p></p></div>
-</div></section>
+<article class="card wide" data-k="hole">
+<div class="slab">
+<i class="edge"></i>
+<div class="face"><picture><source media="(min-width:760px)" srcset="img/hole-wide.webp"><img class="poster" src="img/hole.webp" width="760" height="940" alt="橙色吸积盘环绕的旋转黑洞"></picture><canvas class="view"></canvas></div>
+<canvas class="stage"></canvas>
+<div class="txt">
+<h3><a class="to" href="/fingertip-black-hole/">指尖黑洞</a></h3>
+<p aria-live="polite">会转的黑洞，每条光线都按相对论现场计算。</p>
+<div class="acts"><span class="key" aria-hidden="true"><b>进入<svg><use href="#go"/></svg></b></span><a class="src" href="https://github.com/kslkey18-alt/fingertip-black-hole" aria-label="指尖黑洞的源码"><svg><use href="#gh"/></svg></a></div>
+</div>
+</div>
+</article>
 
-<section id="app"><div class="pin">
-<div class="say on"><h2>敲背解题</h2><p>一个安卓应用。双击侧键截下这一屏，答案就浮在题目上。模型接口填你自己的。</p>
-<p class="acts"><a class="go" href="https://github.com/kslkey18-alt/backtap-solver/releases/latest">下载 APK</a><a class="go line" href="https://github.com/kslkey18-alt/backtap-solver/blob/main/docs/custom-api.md">怎么接模型</a></p></div>
-<div class="phone" aria-hidden="true"><i class="key"></i><div class="scr">
-<div class="quiz"><small>化学 · 单选</small><p>常温常压下呈液态的金属是</p><ol><li>金</li><li>汞</li><li>铁</li><li>铜</li></ol><small>化学 · 单选</small><p>下列原子中半径最大的是</p><ol><li>锂</li><li>钠</li><li>钾</li><li>铷</li></ol></div>
-<div class="pop"><span class="wait">正在解题…</span><div class="ans"><small>解题结果</small><b>答案：B</b><p>汞的熔点约 −38.8 ℃，常温下是液体。其余三种的熔点都在 1000 ℃ 以上。</p></div></div>
+<article class="card tall" data-k="tower">
+<div class="slab">
+<i class="edge"></i>
+<div class="face"><img class="poster" src="img/limu.webp" width="760" height="940" loading="lazy" alt="米色背景上的五层木塔，塔顶伸出画面"></div>
+<canvas class="stage"></canvas>
+<div class="txt">
+<h3><a class="to" href="/limu-pagoda/">立木</a></h3>
+<p aria-live="polite">99,974 个构件搭成的木塔，能拆开看。</p>
+<div class="acts"><span class="key" aria-hidden="true"><b>进入<svg><use href="#go"/></svg></b></span><a class="src" href="https://github.com/kslkey18-alt/limu-pagoda" aria-label="立木的源码"><svg><use href="#gh"/></svg></a></div>
+</div>
+</div>
+</article>
+
+<article class="card" data-k="table">
+<div class="slab">
+<i class="edge"></i>
+<div class="face"><img class="poster" src="img/table.webp" width="760" height="940" loading="lazy" alt="一格一件标本的元素墙，一格标本弹到前面"></div>
+<canvas class="stage"></canvas>
+<div class="txt">
+<h3><a class="to" href="/periodic-table-3d/">元素周期表</a></h3>
+<p aria-live="polite">118 种元素，每种一件立体标本。</p>
+<div class="acts"><span class="key" aria-hidden="true"><b>进入<svg><use href="#go"/></svg></b></span><a class="src" href="https://github.com/kslkey18-alt/periodic-table-3d" aria-label="元素周期表的源码"><svg><use href="#gh"/></svg></a></div>
+</div>
+</div>
+</article>
+
+</div>
+</section>
+
+<section id="apps" aria-labelledby="t-apps">
+<h2 id="t-apps">安卓应用</h2>
+<div class="grid">
+
+<article class="card wide" data-k="phone">
+<div class="slab">
+<i class="edge"></i>
+<div class="face"></div>
+<canvas class="stage"></canvas>
+<div class="out"><div class="phone s3" aria-hidden="true"><i class="side"></i><div class="scr">
+<div class="quiz"><small>第 12 题　单选</small><p>常温下呈液态的金属是</p><ol><li>金</li><li>汞</li><li>铁</li><li>铜</li></ol></div>
+<div class="pop"><div class="wait">正在解题</div><div class="ans"><small>答案</small><b>B　汞</b><p>汞的熔点约 −38.8 ℃，常温下是液体。</p></div></div>
 <i class="flash"></i>
-</div></div>
-</div></section>
+</div></div></div>
+<div class="txt">
+<h3><a class="to" href="/backtap-solver/">敲背解题</a></h3>
+<p aria-live="polite">双击侧键截下这一屏，答案就浮在题目上。<span>安卓 11 以上可用。</span></p>
+<div class="acts"><span class="key" aria-hidden="true"><b>进入<svg><use href="#go"/></svg></b></span><a class="get" href="https://github.com/kslkey18-alt/backtap-solver/releases/latest"><svg><use href="#down"/></svg>下载 APK</a><a class="src" href="https://github.com/kslkey18-alt/backtap-solver" aria-label="敲背解题的源码"><svg><use href="#gh"/></svg></a></div>
+</div>
+</div>
+</article>
 
+</div>
+</section>
+
+<footer>
+<p class="hint">点一下星空，再按住试试</p>
+<div><a href="#top">回到顶部</a><a href="https://github.com/ofrohn/d3-celestial">星图数据：d3-celestial</a></div>
+</footer>
 </main>
-<footer><a href="https://github.com/kslkey18-alt">源码都在 GitHub</a><a href="#top">回到顶部</a></footer>
-<script src="js/data.js?v=62542d73" defer></script>
-<script src="js/home.js?v=c35561d3" defer></script>
+
+<p class="name" aria-hidden="true"></p>
+<div class="run" aria-hidden="true"><b></b><span></span></div>
+<div class="dive" aria-hidden="true"><canvas></canvas></div>
+<p class="toast" role="status"></p>
+<script defer src="js/data.js?v=61d1493f"></script>
+<script defer src="js/sky.js?v=fbc0ef3e"></script>
+<script defer src="js/home.js?v=e1c7d2b6"></script>
 </body>
 </html>

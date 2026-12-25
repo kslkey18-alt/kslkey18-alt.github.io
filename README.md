@@ -2,13 +2,28 @@
 
 https://kslkey18-alt.github.io/
 
-一条滚动轴带动四段：
+一张卡片是一个项目，点开就进项目自己的网页。
 
-- **黑洞**：首屏就是[《指尖黑洞》](https://github.com/kslkey18-alt/fingertip-black-hole)的追光引擎，往下滑沿自由落体的路线掉进去，横着拖可以绕着转。
-- **立木**：[木塔](https://github.com/kslkey18-alt/limu-pagoda)搭建过程的 73 帧画面，滑多少搭多少。
-- **元素**：[元素周期表](https://github.com/kslkey18-alt/periodic-table-3d)的 118 格标本拼成的墙，点一格看说明。
-- **应用**：[敲背解题](https://github.com/kslkey18-alt/backtap-solver)的演示动画。
+| 卡片 | 画面 |
+|---|---|
+| [指尖黑洞](https://github.com/kslkey18-alt/fingertip-black-hole) | 项目里同一套追光代码，现场计算 |
+| [立木](https://github.com/kslkey18-alt/limu-pagoda) | 零件从四周飞来，把木塔搭起来 |
+| [元素周期表](https://github.com/kslkey18-alt/periodic-table-3d) | 标本从墙上一件件跳出来 |
+| [敲背解题](https://github.com/kslkey18-alt/backtap-solver) | 双击侧键出答案的演示 |
 
-没有构建步骤，直接改 `index.html`、`home.css`、`js/home.js`。系统设置了减少动画，或者浏览器太旧时，显示静态图文版。
+背景是真实的星图：点一下，附近的星座会亮起来并写出名字；按住不放，整片天空聚到这个星座上，跟着它一昼夜的轨迹转。
 
-标题字体是思源宋体的子集，按 SIL OFL 1.1 授权使用。
+## 改
+
+没有构建步骤，直接改 `index.html`、`home.css` 和 `js/`：
+
+- `js/sky.js`：星图。
+- `js/home.js`：卡片的厚度和倾斜、四张卡片各自的画面、点开和返回的动画。
+- `js/data.js`：星表、标本墙的格子位置、木塔的线稿。
+- `js/hole.js`：由《指尖黑洞》的源码生成。
+
+手机变慢时会自动降低画面精度。系统设置了减少动画时，每张卡片只显示一张静止的画面。
+
+## 数据和授权
+
+星表、星座连线来自 [d3-celestial](https://github.com/ofrohn/d3-celestial)，BSD-3-Clause，全文见 `LICENSE-d3-celestial.txt`。

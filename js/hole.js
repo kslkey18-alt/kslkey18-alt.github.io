@@ -335,7 +335,7 @@ vec3 spots(vec2 p,float dt,vec2 jx,vec2 jy,float E,float L){
   for(int i=0;i<4;i++){vec4 s=uSpot[i];if(s.w<=0.)continue;float te=uNow.y-dt-s.z;if(te<0.)continue;
     float om=1./(s.x*sqrt(s.x)+uA),d=mod(ph-s.y-om*te+3.14159,6.28318)-3.14159;
     float sg=.36+.03*s.x+.35*px,rr=(r-s.x)/sg,ar=d*s.x/sg,tail=d<0.?exp(d*3.2)*exp(-rr*rr*2.)*.10:0.;
-    float g=mix(1.,keplerG(s.x,E,L),uDisk.w);c+=s.w*(exp(-.5*(rr*rr+ar*ar))*1.0+tail)*g*g*g*g*vec3(.05,1.,.55)*smoothstep(0.,3.,te);}
+    float g=mix(1.,keplerG(s.x,E,L),uDisk.w);c+=s.w*(exp(-.5*(rr*rr+ar*ar))*1.0+tail)*g*g*g*g*vec3(1.35,1.08,.50)*smoothstep(0.,3.,te);}
   return c;}
 const mat3 TW=mat3(.36,.48,-.8,-.8,.60,0.,.48,.64,.60);
 vec3 starLayer(vec3 d,vec3 jx,vec3 jy,float N,float keep,float amp,float om,float g){
@@ -529,5 +529,5 @@ function pixelRay(V, x, y) {                                                    
   const k = [0, 1, 2, 3].map(i => t[i] - (d[0] * t[4 + i] + d[1] * t[8 + i] + d[2] * t[12 + i]) / l); return Geo.start(V.f, k);
 }
 
-return { Kerr, Frame, Geo, Fall, Renderer, makeView };
+return { Kerr, Frame, Geo, Fall, Renderer, makeView, pixelRay };
 })();
