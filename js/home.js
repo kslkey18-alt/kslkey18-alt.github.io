@@ -11,7 +11,7 @@ const look = { x: 0, y: 0, to: [0, 0], at: -9e9 }; let level0 = null;
 addEventListener('deviceorientation', e => { if (e.gamma === null || e.beta === null) return; const v = innerWidth < innerHeight ? [e.gamma, e.beta] : [e.beta, -e.gamma]; level0 ??= [...v]; level0 = level0.map((b, i) => Math.abs(v[i] - b) > 60 ? v[i] : b + (v[i] - b) * .015); look.to = v.map((n, i) => clamp((n - level0[i]) / 13, -1, 1)); look.at = performance.now(); });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { look.to = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; look.at = performance.now(); } }, { passive: true });
 
-/* ================= 四个项目各自的画面 =================
+/* ================= 五个项目各自的画面 =================
    pad 画布比卡片多出的边（上右下左）；wait 开场多久后文字升上来；paint 每帧画卡片；sky 画在星图上、卡片外面的部分；dive 铺满屏幕那一段 */
 const WORLDS = {
 
@@ -170,6 +170,68 @@ table(C) {
   };
 },
 
+/* ---- 湖边山谷：十二处地方轮着放。底片都是作品自己的引擎拍的，按远近立起来，镜头能往前走（walk.js，和项目里同一套）；树冠、屋顶伸出卡片，花瓣和雪落进星空 ---- */
+valley(C) {
+  const WEAVE = 1.5, SHOW = 1.7, STAY = 2.7, SWAP = 1.3, ALL = STAY + SWAP * 2, SIDE = 26, TOP = 120, DEG = Math.PI / 180, view = $('.view', C.el), spot = $('.spot', C.el), dots = $$('.spot i', C.el), S = {}, out = [], raw = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
+  const LEAF = { kind: 0, size: .07, sway: .35, box: [9, 6, 9], v: [.55, -.55, .28] }, SNOW = { kind: 1, size: .055, sway: .4, box: [10, 7, 10], v: [.3, -.9, .2], c0: [.95, .97, 1], a: .95 };
+  /* id，名字，会动的 [水 风 雾 特别]，画面里飘的，飘出卡片的：颜色和 1 叶片 2 雪点 3 火星 */
+  const PLACES = [
+    ['cherry', '樱花湖岸', [1, 1, 0, 0], [{ ...LEAF, n: 260, c0: [1, .80, .86], c1: [.98, .62, .73] }], ['#ffc4d6', '#f59bb8', 1]], ['dock', '码头', [.8, .5, .6, 0], [], null], ['willow', '湖西柳岸', [.9, 1.3, 0, 0], [{ ...LEAF, n: 50, size: .05, c0: [.66, .78, .30], c1: [.80, .84, .42] }], ['#b9cf5e', '#dbe28c', 1]],
+    ['meadow', '花田', [0, 1.4, 0, 0], [{ ...SNOW, n: 260, size: .035, v: [.35, .03, .2], c0: [1, .98, .86], a: .8 }], ['#fff6d2', '#ffe9ae', 2]], ['oak', '大橡树', [0, 1, 0, 0], [{ ...LEAF, n: 80, c0: [.45, .58, .20], c1: [.62, .66, .26] }], ['#8fae45', '#b9c25a', 1]], ['fall', '瀑布', [1, .7, 0, 1], [{ kind: 1, n: 40, size: 1.5, sway: .7, box: [4.5, 4.2, 3], v: [0, .5, 0], at: [166.6, 16.6, -192], c0: [.86, .92, .94], a: .13 }], ['#d7eef4', '#a9d3e0', 2]],
+    ['camp', '篝火营地', [.6, .8, 0, 2], [{ kind: 4, n: 44, size: .055, sway: .5, box: [.5, 3.2, .5], v: [0, 1.1, 0], at: [-30, 1.3, 121], c0: [1, .56, .16], c1: [1, .78, .34] }, { kind: 3, n: 30, size: .13, sway: .9, box: [14, 3, 14], v: [.1, .02, .06], c0: [.78, 1, .36], c1: [1, .94, .42], a: .9 }], ['#ffb14a', '#ffd98a', 3]], ['bridge', '木桥', [1, 1, 0, 0], [{ ...LEAF, n: 200, c0: [.98, .78, .16], c1: [.93, .52, .12] }], ['#f6c233', '#e8882a', 1]], ['birch', '白桦林', [0, 1, 0, 0], [{ ...LEAF, n: 420, c0: [1, .82, .18], c1: [.95, .60, .12] }], ['#ffd23c', '#f0a024', 1]],
+    ['gazebo', '凉亭', [0, 1.1, 0, 0], [{ ...SNOW, n: 240, size: .03, v: [.3, .02, .1], c0: [1, .84, .52], a: .75 }], ['#ffd98a', '#e8a64a', 1]], ['pine', '松林小路', [0, .35, 0, 0], [{ ...SNOW, n: 700, size: .045, v: [.2, -.45, .12] }], ['#f4f8ff', '#d9e6f7', 2]], ['cabin', '湖边小屋', [0, .25, 0, 3], [{ ...SNOW, n: 1500 }], ['#eef4ff', '#cfdff5', 2]]], N = PLACES.length, FLAT = ['dock', 'camp']; // 这两处近旁没有高的东西，不伸出卡片
+  let K = null, V = null, set = '', grid = null, meta = null, P = [], epoch = 0, i = 0, n = -1, m = 0, u = ALL / 2, un = 0, stay = 0, T = 0, fit = 1, said = 0, gap = 0, pts = [], ties = [], door = null, asked = false;
+  const picture = async src => createImageBitmap(await load(src), raw), texture = async (src, one) => { const b = await picture(src), t = K.tex(b, one); b.close(); return t; };
+  /* 取第 j 处的底片，用完就放掉，显存里最多留三张 */
+  const get = j => P[j] ??= (() => { const e = epoch, [x, y, z, a, b, l, r, t, d] = V.cams[j], o = { m: meta, i: j, s: grid, cam: [x, y, z, a, b], flat: FLAT.includes(PLACES[j][0]), tx: (r - l) / 2, ty: (t - d) / 2, px: (r + l) / 2, py: (t + d) / 2 }; o.go = texture(`img/valley/${set}/${PLACES[j][0]}.avif`).then(c => { if (e === epoch) o.c = c; else K.free(c); }, () => setTimeout(() => { if (e === epoch && P[j] === o) P[j] = undefined; }, 5000)); return o; })(), drop = j => { if (P[j]?.c) { K.free(P[j].c); P[j] = undefined; } };
+  async function use(s) { epoch++; P.forEach((_, j) => drop(j)); P = []; const e = epoch; V = VALLEY[s]; set = s; if (grid) { K.g.deleteVertexArray(grid.vao); K.g.deleteBuffer(grid.ib); } grid = K.grid({ W: V.size[0], H: V.size[1], tan: 1 }); door = null; asked = false; if (meta) K.free(meta); meta = null; const t = await texture(`img/valley/${s}/m.avif`, 1); if (e !== epoch) return K.free(t); meta = t; n = -1; m = 0; await get(i).go; if (e === epoch && !P[i]?.c) throw Error('没取到底片'); }
+  /* 点开后最后停在项目首屏那一张上，先把它取来，项目页打开时也就在缓存里了 */
+  async function knock() { asked = true; const e = epoch, s = set; try { const [c, d] = await Promise.all([texture(`/lake-valley/intro/w/${s}/cherry-0.avif`), texture(`/lake-valley/intro/w/${s}/cherry-m.avif`, 1)]); if (e !== epoch) return; const g = K.grid(s === 'p' ? { W: 704, H: 1344, tan: Math.tan(37 * DEG) } : { W: 1280, H: 720, tan: Math.tan(25 * DEG) }); door = { c, m: d, i: 0, s: g, flat: true, cam: [84.5, 3.85, 37, -56, 3] }; } catch { /* 取不到就停在卡片自己的樱花那张上 */ } }
+  const cam = (c, f, k = 1) => { const y = c[3] * DEG, s = (look.x * .09 + Math.sin(T * .43) * .02) * k; return [c[0] + Math.sin(y) * f + Math.cos(y) * s, c[1] + (Math.sin(T * .8) * .008 - look.y * .03) * k, c[2] - Math.cos(y) * f + Math.sin(y) * s, c[3] - s / 9 * 57.3, c[4]]; }, walk = t => (t / ALL - .5) * .46; // 每处往前走半步
+  /* 镜头对准第 j 张底片：b 是卡片（或长大中的卡片）多宽多高，top 上面多画的一截，e 从卡片取景变到铺满 */
+  function aim(o, w, h, top, e = 0, k = 1, side = 0) {
+    const [CW, CH, PAD, M] = V.card, tp = o.tx * 2 / CW / (1 + 2 * M), W = C.w / fit, t0 = tp / fit / k, t1 = Math.min(o.tx * 1.88 / vw, o.ty * 1.88 / vh), t = t0 * (t1 / t0) ** e, x = o.px - o.tx + (M * CW + (CW - W) * .62 + W / 2) * tp, y = o.py + o.ty - (PAD + C.h / fit / 2) * tp; K.lens((w / 2 + side) * t, (h + top) / 2 * t, mix(x, o.px, e), mix(y, o.py, e) + top / 2 * t);
+  }
+  const aimDoor = (o, w, h, top) => { const a = w / h, { W, H, tx, ty } = o.s, x = a > W / H ? tx * Walk.OVER : ty * Walk.OVER * a, t = 2 * x / w; K.lens(x, (h + top) / 2 * t, 0, top / 2 * t); };
+  const shoot = (slot, o, c) => { const a = K.plate(slot, o, c); return { a, b: a, t: 0 }; }, drift = (j, st, c, al) => { for (const b of PLACES[j][3]) K.bits(b, c, st.a.t[1], T, al, 1); };
+  function resize() { if (!K) return; const d = dprOf([2, 1.6, 1.2][level]), w = C.w + SIDE * 2, h = C.h + TOP; view.style.cssText = `left:${-SIDE}px;top:${-TOP}px;right:auto;bottom:auto;width:${w}px;height:${h}px`; K.size(Math.round(w * d), Math.round(h * d), Math.min(1, 1.15 * V.size[0] / (V.card[0] * (1 + 2 * V.card[3]) * fit) / d)); }
+  function frame(fresh) { // 画卡片这一格
+    const a = P[i]; if (!K || !a?.c) return; const w = C.w + SIDE * 2, h = C.h + TOP, card = { box: [SIDE + 2, 2, SIDE + C.w - 2, C.h - 2], r: 28, side: 30, w, h, fresh: fresh < 1 }, ca = cam(a.cam, walk(u)); aim(a, C.w, C.h, TOP, 0, 1, SIDE); const s0 = { ...shoot(0, a, ca), f: PLACES[i][2] };
+    if (fresh < 1) { K.show(s0, s0, fresh, T, 0, card); drift(i, s0, ca, ramp(fresh, .6, 1)); return; } const b = m > 0 && P[n]; if (!b?.c) { K.show(s0, null, 0, T, 0, card); drift(i, s0, ca, 1); return; }
+    const cb = cam(b.cam, walk(un)); aim(b, C.w, C.h, TOP, 0, 1, SIDE); const s1 = { ...shoot(2, b, cb), f: PLACES[n][2] }; K.show(s0, s1, m, T, 0, card); drift(n, s1, cb, m * m); aim(a, C.w, C.h, TOP, 0, 1, SIDE); drift(i, s0, ca, (1 - m) ** 2);
+  }
+  const say = j => { if (said === j) return; said = j; dots.forEach((e, k) => e.classList.toggle('on', k === j)); const b = $('b', spot); b.textContent = PLACES[j][1]; b.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
+  function step(dt) {
+    u += dt; if (m > 0) { m += dt / SWAP; un += dt; if (m > .4) say(n); if (m >= 1) { drop(i); i = n; u = un; n = -1; m = 0; stay = 0; get((i + 1) % N); if (!asked) knock(); } } else { stay += dt; const k = (i + 1) % N, o = get(k); if (stay > STAY && o.c) { n = k; m = .001; un = 0; } }
+    gap -= dt; const f = PLACES[m > .5 ? n : i][4]; if (f && gap < 0 && out.length < 16) { gap = rnd(.2, .42); const up = f[2] === 3; out.push({ x: rnd(.08, .94) * C.w, y: up ? 14 : C.h - 16, vx: rnd(-7, 20), vy: up ? -rnd(38, 66) : rnd(32, 58), r: f[2] === 1 ? rnd(4.5, 7) : rnd(2.6, 4.4), a: rnd(0, TAU), w: rnd(-2.4, 2.4), p: rnd(0, TAU), t: 0, d: rnd(3, 4.4), f }); } // 落出卡片下沿；火星往上飞
+    for (const o of out) o.t += dt; while (out.length && out[0].t > out[0].d) out.shift();
+  }
+  return {
+    pad: () => [TOP, SIDE, 0, SIDE], wait: 2, time: 1.15, shade: '64,120,74', rim: ['#ffffff4d', '#ffe39a00', '#ffffff', '#fff3cf', '#ffd76e', '#ffd76e00'], turn: .5,
+    size() {
+      const s = C.wide ? 'l' : 'p', v = VALLEY[s], { w, h } = C; fit = Math.max(w / v.card[0], h / v.card[1]); const k = v.card[0] * fit / 1000, dx = (w - v.card[0] * fit) * .62; pts = []; ties = []; for (let a = 0; a < v.p.length; a += 2) pts.push([v.p[a] * k + dx, v.p[a + 1] * k]); for (let a = 0; a < v.e.length; a += 2) ties.push([v.e[a], v.e[a + 1]]); S.who = null;
+      if (K && s !== set) use(s).then(() => { if (quiet) C.W.still(C.g); }, () => {}); resize();
+    },
+    async boot() {
+      if (!window.Walk) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = view.dataset.src; s.onload = ok; s.onerror = no; document.head.append(s); });
+      const v = VALLEY[C.wide ? 'l' : 'p'], k = new Walk(view, { W: v.size[0], H: v.size[1], tan: 1, alpha: true }); await k.ready; K = k; view.addEventListener('webglcontextlost', e => { e.preventDefault(); K = null; C.ready = false; C.el.classList.remove('live'); }); await use(C.wide ? 'l' : 'p'); resize(); if (!quiet) { get(1); knock(); }
+    },
+    paint(g, dt) {
+      const { w, h, fall } = C, x = C.done ? 1 : ramp(fall, WEAVE, WEAVE + SHOW); T += dt; if (x >= 1) C.done = true; if (C.done) step(dt); else if (x > 0) u += dt * .5;
+      if (x < 1) { g.save(); g.clip(C.plate); night(C, g); chart(C, g, .5, .4, { dim: 1 - ramp(fall, 0, .55) }); g.restore(); if (fall >= 0) Sky.weave(g, S, { ...sight(C, .5, .4), t: fall, pts, ties, w, h, al: 1 - ramp(x, .45, 1) }); } rim(C, g); if (x > 0) frame(x);
+    },
+    sky(g, a) { for (const o of out) { const f = o.f, q = a * ramp(o.t, 0, .25) * ramp(o.d - o.t, 0, 1.1), x = C.x + o.x + o.vx * o.t + Math.sin(o.t * 1.5 + o.p) * 13, y = C.y + o.y + o.vy * o.t; if (q < .02 || y < -20 || y > vh + 20) continue; g.save(); g.translate(x, y); g.globalAlpha = q; if (f[2] === 1) { g.rotate(o.a + o.w * o.t); g.fillStyle = o.p > 3 ? f[0] : f[1]; g.beginPath(); g.ellipse(0, 0, o.r, o.r * .62 * Math.max(.2, Math.abs(Math.cos(o.t * 2.1 + o.p))), 0, 0, TAU); g.fill(); } else { const r = o.r * (f[2] === 3 ? 3.4 : 2.2); g.drawImage(Sky.DOT[f[2] === 3 ? 0 : 2], -r, -r, r * 2, r * 2); } g.restore(); } }, busy: () => out.length > 0,
+    still(g) { T = 0; frame(1); rim(C, g); },
+    /* 山谷从卡片里铺开，边铺边走回湖岸的樱花树下，停在项目首屏那一格 */
+    dive(g, dt, D) {
+      T += dt; const e = soft(ramp(D.t, 0, .94)), k = D.b.width / C.w; sheetOf(g, D, e, '#0f1c17'); const [l, t, r, b, q] = D.box, top = TOP * k * (1 - e), w = r - l, h = b - t, d = Math.min(dprOf([2, 1.6, 1.2][level]), Math.sqrt(1.7e6 / (vw * vh))); if (!K) return; K.size(Math.round(vw * d), Math.round(vh * d), [.8, .7, .6][level]);
+      if (!D.door || D.t < .1) D.door = door || P[0]; /* 半路上取到的不换，免得跳一下 */ const a = P[i], o = D.door, x = ramp(D.t, .05, .74), card = { box: [0, 0, w, h], r: q, side: 1 + 28 * (1 - e), w, h: h + top }; if (!a?.c) return; if (D.t > .6) say(0); const ca = cam(a.cam, walk(u) + e * .5); aim(a, w, h, top, e, k); const s0 = { ...shoot(0, a, ca), f: PLACES[i][2] };
+      if (!o?.c || o === a) { K.show(s0, null, 0, T, 0, card); drift(i, s0, ca, 1); } else { const cb = cam(o.cam, (e - 1) * .9, 1 - e); o === door ? aimDoor(o, w, h, top) : aim(o, w, h, top, e, k); const s1 = { ...shoot(2, o, cb), f: PLACES[0][2] }; K.show(s0, x > 0 ? s1 : null, x, T, 0, card); drift(0, s1, cb, x * x); aim(a, w, h, top, e, k); drift(i, s0, ca, (1 - x) ** 2); }
+      g.drawImage(view, l, t - top, w, h + top);
+    }, dive0() { if (!asked) knock(); }, land() { resize(); if (said !== i) say(i); frame(1); },
+  };
+},
+
 /* ---- 敲背解题：手机伸出卡片，按两下侧键，答案浮在题目上 ---- */
 phone(C) {
   const WEAVE = 1.5, box = $('.phone', C.el), home = $('.out', C.el), text = $('.ans p', box), S = {}, rings = []; let pts = [], ties = [], t = 0, s = -1, n = 0, tap = false, rise = 60, riseV = 0, key = [0, 0], P = [0, 0, 1, 1]; if (!quiet) text.innerHTML = [...text.textContent].map(c => `<i>${c}</i>`).join(''); const ch = [...text.children];
@@ -302,7 +364,7 @@ $('.share').addEventListener('click', async () => { const url = location.origin 
 const near = C => C.y - C.over0 < vh + 40 && C.y + C.h > -60, box = C => ({ left: C.x, top: C.y, right: C.x + C.w, bottom: C.y + C.h });
 const sky = Sky.make($('.field'), {
   under: g => { for (const C of cards) if (near(C) && C.t) shade(C, g); }, over: (g, a) => { for (const C of cards) if (near(C) && C.t && a > .01) C.W.sky?.(g, a); },
-  hide: () => sky.deep > .01 ? [] : [...cards.filter(near).flatMap(C => [box(C), ...(C.k === 'tower' ? [{ left: C.x + C.w * .16, right: C.x + C.w * .84, top: C.y - 140, bottom: C.y, soft: true }] : [])]), sign.box],
+  hide: () => sky.deep > .01 ? [] : [...cards.filter(near).flatMap(C => [box(C), ...(C.k === 'tower' || C.k === 'valley' ? [{ left: C.x + C.w * (C.k === 'tower' ? .16 : 0), right: C.x + C.w * (C.k === 'tower' ? .84 : 1), top: C.y - (C.k === 'tower' ? 140 : 90), bottom: C.y, soft: true }] : [])]), sign.box],
   busy() {}, name: $('.name'), run: $('.run'), still: quiet, deep(on) { $('main').style.transformOrigin = `50% ${scrollY + vh / 2}px`; root.classList.toggle('deep', on); },
 });
 let last = performance.now(), avg = 16, calm = 0, beat = 0, y0 = scrollY;

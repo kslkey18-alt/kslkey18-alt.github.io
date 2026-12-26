@@ -56,7 +56,7 @@ section h2{font:600 30px/1.3 var(--serif);letter-spacing:.06em}
 .edge{background:linear-gradient(var(--l1) calc(100% - 13px),var(--l2) calc(100% - 12px),var(--l1) calc(100% - 6px),var(--l3));transform:translateY(11.500px);will-change:transform}
 .face{overflow:hidden;background:#090504}
 .poster,.view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.view{opacity:0;transition:opacity .5s}.live .view{opacity:1}
+.view{opacity:0;transition:opacity .5s;pointer-events:none}.live .view{opacity:1}
 .poster{transition:opacity 1.1s .3s}
 .js .card:not(.open) .poster{opacity:0}.js .card:not(.open)[data-k=hole] .poster{opacity:.16}
 .live .poster{visibility:hidden;transition:visibility 0s .6s}
@@ -65,9 +65,11 @@ section h2{font:600 30px/1.3 var(--serif);letter-spacing:.06em}
 [data-k=hole]{--l1:#e27a24;--l2:#f6923a;--l3:#8a3509}
 [data-k=tower]{--l1:#b8432a;--l2:#dc6846;--l3:#6b1f10;--ink:#2a1a10;--soft:#5b4636;--key:#a9331b;--keyink:#fff4e2;--keylip:#671a0a;--chip:#2a1a1017}
 [data-k=table]{--l1:#2f7b82;--l2:#4f9ba0;--l3:#123f45;--ink:#17191b;--soft:#43484b;--key:#1c676e;--keyink:#fff;--keylip:#0c3a3f;--chip:#17191b17}
+[data-k=valley]{--l1:#5d8a4b;--l2:#8bb869;--l3:#25452a;--ink:#fff;--soft:#e2eadc;--key:#ffd97a;--keyink:#1d1503;--keylip:#b0822a;--chip:#ffffff2b}
 [data-k=phone]{--l1:#ffb489;--l2:#ffd9c2;--l3:#c85f2c;--ink:#fff;--soft:#ffe6d9;--key:#fff;--keyink:#a02c04;--keylip:#ffb18a;--chip:#ffffff2b}
 [data-k=tower] .face{background:radial-gradient(120% 90% at 50% 30%,#f5eddb,#eee5d2 60%)}
 [data-k=table] .face{background:#e6e7e4}
+[data-k=valley] .face{background:#0f1c17}
 [data-k=phone] .face{background:radial-gradient(120% 80% at 50% 26%,#ef5a1c,#cf4009 62%)}
 
 .txt{display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:var(--ink);isolation:isolate}
@@ -75,6 +77,7 @@ section h2{font:600 30px/1.3 var(--serif);letter-spacing:.06em}
 [data-k=hole]{--veil:linear-gradient(#0a050300 60%,#0a0503dc 80%)}
 [data-k=tower]{--veil:linear-gradient(#eee5d200 56%,#eee5d2f2 72%,#eee5d2)}
 [data-k=table]{--veil:linear-gradient(#e6e7e400 52%,#e6e7e4f0 68%,#e6e7e4)}
+[data-k=valley]{--veil:linear-gradient(#0a150f00 46%,#0a150fb3 66%,#0a150feb 86%)}
 [data-k=phone]{--veil:linear-gradient(#cf400900 50%,#cf4009f2 65%,#cf4009)}
 .js .card:not(.told) .txt::before,.gone .txt::before{opacity:0}
 .gone .txt::before{transition-duration:.18s}
@@ -85,12 +88,20 @@ section h2{font:600 30px/1.3 var(--serif);letter-spacing:.06em}
 .acts{position:static!important;display:flex;align-items:center;gap:12px}
 .key{display:block;margin-bottom:-5px;padding-bottom:5px;border-radius:16px 16px 17px 17px;background:linear-gradient(#0000 24px,var(--keylip) 24px)}
 .key b{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 20px 0 22px;border-radius:16px;background:var(--key);color:var(--keyink);font-size:18px;font-weight:700;will-change:transform}
+.acts svg{flex:none}.key b{white-space:nowrap}
+@media(max-width:379px){.acts{gap:8px}.key b{gap:8px;padding:0 13px 0 16px}.get{gap:5px;padding:0 11px 0 9px}.get svg{width:20px;height:20px}}
 .key svg{animation:nudge 1.700s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes nudge{0%,50%,100%{transform:none}72%{transform:translateX(6px)}}
 .src,.get{position:relative;z-index:4;display:grid;place-items:center;min-width:50px;height:50px;border-radius:16px;background:var(--chip);transition:background-color .2s,scale .15s}
 .src{margin-left:auto}.src svg{width:25px;height:25px}.src:active,.get:active{scale:.93}
 .get{display:flex;gap:7px;padding:0 14px 0 12px;font-size:16px;font-weight:600;white-space:nowrap}
 .to:focus-visible::after{outline:3px solid var(--key);outline-offset:-7px}
+
+/* 湖边山谷：正放到哪一处 */
+.spot{display:flex;align-items:center;gap:7px;margin-bottom:5px;font:600 17px/1.4 var(--serif);letter-spacing:.04em;color:#ffe3a1}
+.spot b{margin-right:5px;font-weight:600}
+.spot i{width:4px;height:4px;border-radius:9px;background:#fff;opacity:.55;transition:width .4s,opacity .4s,background-color .4s}
+.spot .on{width:14px;opacity:1;background:#ffd97a}
 
 .txt>*{transition:opacity .5s,translate .8s cubic-bezier(.2,1.2,.4,1)}
 /* 开场时文字等星图变完再升上来 */
@@ -173,6 +184,8 @@ main{padding:0 max(24px,calc(50vw - 560px))}
 [data-k=table]{margin-top:0}
 [data-k=hole]{--veil:linear-gradient(79.6deg,#0a0503e0 67px,#0a050300 448px)}
 [data-k=phone]{--veil:none}
+[data-k=valley]{--veil:linear-gradient(68deg,#0a150fe6 60px,#0a150f00 520px)}
+.spot{font-size:19px;margin-bottom:8px}
 .phone{--pw:292px;left:auto;right:11%;margin:0;top:-90px;height:760px;border-radius:46px;padding:10px}
 .scr{border-radius:37px}.quiz{padding:60px 24px 0}.quiz p{font-size:19px}.quiz li{font-size:17px;padding:10px 14px}.pop{top:178px}.ans b{font-size:26px}.ans p{font-size:16px}.quiz small,.ans small{font-size:14px}
 .s2 .pop{right:150px}.side{top:160px;height:60px}
