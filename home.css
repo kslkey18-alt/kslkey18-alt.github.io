@@ -71,6 +71,9 @@ section h2{font:600 30px/1.3 var(--serif);letter-spacing:.06em}
 [data-k=table] .face{background:#e6e7e4}
 [data-k=valley] .face{background:#0f1c17}
 [data-k=phone] .face{background:radial-gradient(120% 80% at 50% 26%,#ef5a1c,#cf4009 62%)}
+[data-k=timbre]{--l1:#49dcd3;--l2:#bafbe4;--l3:#0e7776;--ink:#f3fbff;--soft:#d5eeec;--key:#99f9d0;--keyink:#06251f;--keylip:#36a790;--chip:#b7ffef24;--veil:linear-gradient(#070a1200 42%,#070a12d9 63%,#070a12 86%)}
+[data-k=timbre] .face{background:#070a12}
+@media(min-width:760px){[data-k=timbre]{--veil:linear-gradient(70deg,#070a12f5 10%,#070a12b5 33%,#070a1200 56%)}}
 
 .txt{display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:var(--ink);isolation:isolate}
 .txt::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:30px;background:var(--veil);transition:opacity .5s}

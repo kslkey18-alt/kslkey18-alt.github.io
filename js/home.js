@@ -11,7 +11,7 @@ const look = { x: 0, y: 0, to: [0, 0], at: -9e9 }; let level0 = null;
 addEventListener('deviceorientation', e => { if (e.gamma === null || e.beta === null) return; const v = innerWidth < innerHeight ? [e.gamma, e.beta] : [e.beta, -e.gamma]; level0 ??= [...v]; level0 = level0.map((b, i) => Math.abs(v[i] - b) > 60 ? v[i] : b + (v[i] - b) * .015); look.to = v.map((n, i) => clamp((n - level0[i]) / 13, -1, 1)); look.at = performance.now(); });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { look.to = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; look.at = performance.now(); } }, { passive: true });
 
-/* ================= 五个项目各自的画面 =================
+/* ================= 各个项目的画面 =================
    pad 画布比卡片多出的边（上右下左）；wait 开场多久后文字升上来；paint 每帧画卡片；sky 画在星图上、卡片外面的部分；dive 铺满屏幕那一段 */
 const WORLDS = {
 
@@ -229,6 +229,55 @@ valley(C) {
       if (!o?.c || o === a) { K.show(s0, null, 0, T, 0, card); drift(i, s0, ca, 1); } else { const cb = cam(o.cam, (e - 1) * .9, 1 - e); o === door ? aimDoor(o, w, h, top) : aim(o, w, h, top, e, k); const s1 = { ...shoot(2, o, cb), f: PLACES[0][2] }; K.show(s0, x > 0 ? s1 : null, x, T, 0, card); drift(0, s1, cb, x * x); aim(a, w, h, top, e, k); drift(i, s0, ca, (1 - x) ** 2); }
       g.drawImage(view, l, t - top, w, h + top);
     }, dive0() { if (!asked) knock(); }, land() { resize(); if (said !== i) say(i); frame(1); },
+  };
+},
+
+/* ---- 声澜：星点沿五道斜线收束，玻璃球浮出上沿，丝带在下方交织 ---- */
+timbre(C) {
+  let t=0, pos, paint, pts, ties, weave;
+  return {
+    pad:()=>[118,12,0,12], wait:1.48, time:.94, turn:1.76, shade:'34,151,154',
+    rim:['#ffffff33','#42dfdb00','#fff','#c6fff9','#62f4d0','#42dfdb00'],
+    size() {
+      if (!window.Timbre) return;
+      pos=Timbre.layout(C.w,C.h,true);
+      const [x,y,r]=pos;pts=[];ties=[];weave={};
+      for(let i=-2;i<=2;i++){
+        const h=r*(.85-Math.abs(i)*.32), u=x+i*r*.38, v=y+r*.29;
+        ties.push([pts.length,pts.length+1]);pts.push([u-.25*h,v+h],[u+.25*h,v-h]);
+      }
+    },
+    async boot(){paint=Timbre.make()},
+    paint(g,dt){
+      t+=dt;
+      const fade=soft(ramp(C.fall,1.05,1.93)), [x,y,r]=pos;
+      if(fade<1){
+        g.save();g.clip(C.plate);night(C,g);chart(C,g,x/C.w,y/C.h,{dim:1-ramp(C.fall,.06,.94)});g.restore();
+        if(C.fall>=0)Sky.weave(g,weave,{...sight(C,x/C.w,y/C.h),t:C.fall,pts,ties,w:C.w,h:C.h,al:1-fade});
+      }
+      if(fade>0){
+        g.save();g.globalAlpha=fade;
+        if(fade<1){g.beginPath();g.arc(x,y+r*.29,Math.hypot(C.w,C.h)*fade,0,TAU);g.clip()}
+        paint(g,C.w,C.h,t,0,[x+look.x*4,y+look.y*4,r],C.plate);g.restore();
+      }
+      C.done=fade===1;
+      g.save();
+      if(fade>.5){const edge=new Path2D();edge.rect(-4,-4,C.w+8,C.h+8);edge.arc(x+look.x*4,y+look.y*4,r*1.02,0,TAU);g.clip(edge,'evenodd')}
+      rim(C,g);g.restore();
+    },
+    still(g){
+      const layout=C.w<200?[C.w*.5,C.h*.41,C.w*.39]:pos;
+      paint(g,C.w,C.h,1.4,0,layout,C.plate);rim(C,g);
+    },
+    dive(g,dt,D){
+      const e=soft(ramp(D.t,0,.98));sheetOf(g,D,e,Timbre.paper);
+      const [l,u,right,bottom,round]=D.box,w=right-l,h=bottom-u;
+      const mask=new Path2D();mask.roundRect(0,0,w,h,round);
+      const target=Timbre.layout(vw,vh), start=pos.map((v,i)=>v*(i===1?D.b.height/C.h:D.b.width/C.w));
+      if(!D.gone)t+=dt;
+      g.save();g.translate(l,u);paint(g,w,h,t,0,target.map((v,i)=>mix(start[i],v,e)),mask);g.restore();
+    },
+    pass(){try{sessionStorage.setItem('timbre-phase',String(t))}catch{}}
   };
 },
 
